@@ -1,0 +1,904 @@
+/**
+ * Multi Linked List (MLL) Procedures Documentation
+ * 
+ * This file contains documentation for all procedures used in the
+ * Multi Linked List implementation for managing course-student relationships.
+ * 
+ * Data Structure:
+ * - Parent (Course/Mata Kuliah): kodeMK, namaMK, SKS, kapasitas, dosen
+ * - Child (Student/Mahasiswa): NIM, nama, prodi, angkatan, status
+ * - Relation: Links between Parent and Child nodes
+ */
+
+export const procedures = [
+  /* ========================================
+     INITIALIZATION
+  ======================================== */
+  {
+    id: "createListParent",
+    name: "createListParent",
+    category: "Initialization",
+    shortTitle: "Initialize Parent List",
+    description: "Initializes an empty parent list (course list) by setting the first pointer to NULL. This must be called before performing any operations on the parent list.",
+    code: `void createListParent(ListParent &LP) {
+    LP.first = NULL;
+}`,
+    inputExample: "ListParent LP; createListParent(LP);",
+    outputExample: "Parent list is initialized with first = NULL (empty list).",
+    notes: "Always call this before using the parent list to avoid undefined behavior."
+  },
+
+  {
+    id: "createListChild",
+    name: "createListChild",
+    category: "Initialization",
+    shortTitle: "Initialize Child List",
+    description: "Initializes an empty child list (student list) by setting the first pointer to NULL. This must be called before performing any operations on the child list.",
+    code: `void createListChild(ListChild &LC) {
+    LC.first = NULL;
+}`,
+    inputExample: "ListChild LC; createListChild(LC);",
+    outputExample: "Child list is initialized with first = NULL (empty list).",
+    notes: "Always call this before using the child list to avoid undefined behavior."
+  },
+
+  {
+    id: "createListRelasi",
+    name: "createListRelasi",
+    category: "Initialization",
+    shortTitle: "Initialize Relation List",
+    description: "Initializes an empty relation list by setting the first pointer to NULL. This list stores the connections between parent (course) and child (student) nodes.",
+    code: `void createListRelasi(ListRelasi &LR) {
+    LR.first = NULL;
+}`,
+    inputExample: "ListRelasi LR; createListRelasi(LR);",
+    outputExample: "Relation list is initialized with first = NULL (empty list).",
+    notes: "Must be initialized before creating any parent-child relationships."
+  },
+
+  /* ========================================
+     ALLOCATION
+  ======================================== */
+  {
+    id: "allocateParent",
+    name: "allocateParent",
+    category: "Allocation",
+    shortTitle: "Allocate Parent Node",
+    description: "Dynamically allocates memory for a new parent (course) node and initializes it with the provided data. The next pointer is set to NULL.",
+    code: `addressParent allocateParent(infotypeParent x) {
+    addressParent P = new elmParent;
+    P->info = x;
+    P->next = NULL;
+    return P;
+}`,
+    inputExample: "infotypeParent course = {\"IF101\", \"Data Structures\", 3, 40, \"Dr. Smith\"}; addressParent P = allocateParent(course);",
+    outputExample: "Returns a pointer to a newly allocated parent node containing the course data.",
+    notes: "Memory is allocated using 'new'. Ensure proper deallocation when deleting nodes."
+  },
+
+  {
+    id: "allocateChild",
+    name: "allocateChild",
+    category: "Allocation",
+    shortTitle: "Allocate Child Node",
+    description: "Dynamically allocates memory for a new child (student) node and initializes it with the provided data. The next pointer is set to NULL.",
+    code: `addressChild allocateChild(infotypeChild x) {
+    addressChild C = new elmChild;
+    C->info = x;
+    C->next = NULL;
+    return C;
+}`,
+    inputExample: "infotypeChild student = {\"1301200123\", \"John Doe\", \"Informatics\", 2020, \"Active\"}; addressChild C = allocateChild(student);",
+    outputExample: "Returns a pointer to a newly allocated child node containing the student data.",
+    notes: "Memory is allocated using 'new'. Ensure proper deallocation when deleting nodes."
+  },
+
+  {
+    id: "allocateRelasi",
+    name: "allocateRelasi",
+    category: "Allocation",
+    shortTitle: "Allocate Relation Node",
+    description: "Dynamically allocates memory for a new relation node that links a parent (course) node to a child (student) node. The next pointer is set to NULL.",
+    code: `addressRelasi allocateRelasi(addressParent P, addressChild C) {
+    addressRelasi R = new elmRelasi;
+    R->parent = P;
+    R->child = C;
+    R->next = NULL;
+    return R;
+}`,
+    inputExample: "addressRelasi R = allocateRelasi(parentNode, childNode);",
+    outputExample: "Returns a pointer to a newly allocated relation node linking the parent and child.",
+    notes: "Both parent and child pointers must be valid (not NULL) before creating a relation."
+  },
+
+  /* ========================================
+     INSERT
+  ======================================== */
+  {
+    id: "insertElementParent",
+    name: "insertElementParent",
+    category: "Insert",
+    shortTitle: "Insert Parent Element",
+    description: "Inserts a new parent (course) element at the end of the parent list. First allocates a new node, then appends it to the end of the list.",
+    code: `void insertElementParent(ListParent &LP, infotypeParent x) {
+    addressParent P = allocateParent(x);
+
+    if (LP.first == NULL)
+        LP.first = P;
+    else {
+        addressParent Q = LP.first;
+        while (Q->next != NULL)
+            Q = Q->next;
+        Q->next = P;
+    }
+}`,
+    inputExample: "infotypeParent course = {\"IF102\", \"Algorithms\", 4, 35, \"Prof. Johnson\"}; insertElementParent(LP, course);",
+    outputExample: "New course is added to the end of the parent list.",
+    notes: "Uses tail insertion. Time complexity: O(n) where n is the number of parents."
+  },
+
+  {
+    id: "insertElementChild",
+    name: "insertElementChild",
+    category: "Insert",
+    shortTitle: "Insert Child Element",
+    description: "Inserts a new child (student) element at the end of the child list. First allocates a new node, then appends it to the end of the list.",
+    code: `void insertElementChild(ListChild &LC, infotypeChild x) {
+    addressChild C = allocateChild(x);
+
+    if (LC.first == NULL)
+        LC.first = C;
+    else {
+        addressChild Q = LC.first;
+        while (Q->next != NULL)
+            Q = Q->next;
+        Q->next = C;
+    }
+}`,
+    inputExample: "infotypeChild student = {\"1301200456\", \"Jane Smith\", \"Computer Science\", 2021, \"Active\"}; insertElementChild(LC, student);",
+    outputExample: "New student is added to the end of the child list.",
+    notes: "Uses tail insertion. Time complexity: O(n) where n is the number of children."
+  },
+
+  {
+    id: "insertElementRelasi",
+    name: "insertElementRelasi",
+    category: "Insert",
+    shortTitle: "Insert Relation Element",
+    description: "Creates a relation between a parent (course) and child (student) by finding both elements in their respective lists using kodeMK and NIM, then inserting the relation at the end of the relation list.",
+    code: `void insertElementRelasi(ListRelasi &LR, ListParent LP, ListChild LC,
+                         string kodeMK, string NIM) {
+
+    addressParent P = findElementParent(LP, kodeMK);
+    addressChild  C = findElementChild(LC, NIM);
+
+    if (P == NULL || C == NULL) return;
+
+    addressRelasi R = allocateRelasi(P, C);
+
+    if (LR.first == NULL)
+        LR.first = R;
+    else {
+        addressRelasi Q = LR.first;
+        while (Q->next != NULL)
+            Q = Q->next;
+        Q->next = R;
+    }
+}`,
+    inputExample: "insertElementRelasi(LR, LP, LC, \"IF101\", \"1301200123\"); // Enroll student 1301200123 to course IF101",
+    outputExample: "A new relation is created linking the course and student. Returns early if either parent or child is not found.",
+    notes: "Validates that both parent and child exist before creating relation. Does not check for duplicate relations."
+  },
+
+  /* ========================================
+     SEARCH
+  ======================================== */
+  {
+    id: "findElementParent",
+    name: "findElementParent",
+    category: "Search",
+    shortTitle: "Find Parent Element",
+    description: "Searches for a parent (course) element in the parent list by its course code (kodeMK). Returns a pointer to the node if found, otherwise returns NULL.",
+    code: `addressParent findElementParent(ListParent LP, string kodeMK) {
+    addressParent P = LP.first;
+    while (P != NULL) {
+        if (P->info.kodeMK == kodeMK)
+            return P;
+        P = P->next;
+    }
+    return NULL;
+}`,
+    inputExample: "addressParent course = findElementParent(LP, \"IF101\");",
+    outputExample: "Returns pointer to the course node with kodeMK \"IF101\", or NULL if not found.",
+    notes: "Time complexity: O(n). Uses linear search through the parent list."
+  },
+
+  {
+    id: "findElementChild",
+    name: "findElementChild",
+    category: "Search",
+    shortTitle: "Find Child Element",
+    description: "Searches for a child (student) element in the child list by their student ID (NIM). Returns a pointer to the node if found, otherwise returns NULL.",
+    code: `addressChild findElementChild(ListChild LC, string NIM) {
+    addressChild C = LC.first;
+    while (C != NULL) {
+        if (C->info.NIM == NIM)
+            return C;
+        C = C->next;
+    }
+    return NULL;
+}`,
+    inputExample: "addressChild student = findElementChild(LC, \"1301200123\");",
+    outputExample: "Returns pointer to the student node with NIM \"1301200123\", or NULL if not found.",
+    notes: "Time complexity: O(n). Uses linear search through the child list."
+  },
+
+  /* ========================================
+     DELETE
+  ======================================== */
+  {
+    id: "deleteElementRelation",
+    name: "deleteElementRelation",
+    category: "Delete",
+    shortTitle: "Delete Relation Element",
+    description: "Deletes a specific relation between a parent (course) and child (student) identified by kodeMK and NIM. Removes the relation node from the list and deallocates its memory.",
+    code: `void deleteElementRelation(ListRelasi &LR, string kodeMK, string NIM) {
+    addressRelasi R = LR.first;
+    addressRelasi prev = NULL;
+
+    while (R != NULL) {
+        if (R->parent->info.kodeMK == kodeMK &&
+            R->child->info.NIM == NIM) {
+
+            if (prev == NULL)
+                LR.first = R->next;
+            else
+                prev->next = R->next;
+
+            delete R;
+            return;
+        }
+        prev = R;
+        R = R->next;
+    }
+}`,
+    inputExample: "deleteElementRelation(LR, \"IF101\", \"1301200123\"); // Remove student from course",
+    outputExample: "The relation between course IF101 and student 1301200123 is deleted. Node memory is freed.",
+    notes: "Only deletes the first matching relation found. If no match is found, no action is taken."
+  },
+
+  {
+    id: "deleteElementParent",
+    name: "deleteElementParent",
+    category: "Delete",
+    shortTitle: "Delete Parent Element",
+    description: "Deletes a parent (course) element from the parent list along with ALL relations that reference this parent. This is a cascade delete operation to maintain data integrity.",
+    code: `void deleteElementParent(ListParent &LP, ListRelasi &LR, string kodeMK) {
+    addressParent P = LP.first;
+    addressParent prev = NULL;
+
+    while (P != NULL) {
+        if (P->info.kodeMK == kodeMK) {
+
+            // Hapus semua relasi yg menunjuk parent ini
+            addressRelasi R = LR.first;
+            addressRelasi prevR = NULL;
+
+            while (R != NULL) {
+                if (R->parent->info.kodeMK == kodeMK) {
+                    if (prevR == NULL)
+                        LR.first = R->next;
+                    else
+                        prevR->next = R->next;
+
+                    delete R;
+                    R = (prevR == NULL) ? LR.first : prevR->next;
+                } else {
+                    prevR = R;
+                    R = R->next;
+                }
+            }
+
+            // Hapus parent dari list
+            if (prev == NULL)
+                LP.first = P->next;
+            else
+                prev->next = P->next;
+
+            delete P;
+            return;
+        }
+        prev = P;
+        P = P->next;
+    }
+}`,
+    inputExample: "deleteElementParent(LP, LR, \"IF101\"); // Delete course and all enrollments",
+    outputExample: "Course IF101 is removed from parent list, and all student enrollments to this course are deleted.",
+    notes: "CRITICAL: Cascade delete - removes all relations to this parent first, then removes the parent node. Prevents dangling pointers."
+  },
+
+  {
+    id: "deleteElementChild",
+    name: "deleteElementChild",
+    category: "Delete",
+    shortTitle: "Delete Child Element",
+    description: "Deletes a child (student) element from the child list along with ALL relations that reference this child. This is a cascade delete operation to maintain data integrity.",
+    code: `void deleteElementChild(ListChild &LC, ListRelasi &LR, string NIM) {
+    addressChild C = LC.first;
+    addressChild prev = NULL;
+
+    while (C != NULL) {
+        if (C->info.NIM == NIM) {
+
+            // hapus seluruh relasi yg menunjuk child ini
+            addressRelasi R = LR.first;
+            addressRelasi prevR = NULL;
+
+            while (R != NULL) {
+                if (R->child->info.NIM == NIM) {
+                    if (prevR == NULL)
+                        LR.first = R->next;
+                    else
+                        prevR->next = R->next;
+
+                    delete R;
+                    R = (prevR == NULL) ? LR.first : prevR->next;
+                } else {
+                    prevR = R;
+                    R = R->next;
+                }
+            }
+
+            // remove child dari list
+            if (prev == NULL)
+                LC.first = C->next;
+            else
+                prev->next = C->next;
+
+            delete C;
+            return;
+        }
+        prev = C;
+        C = C->next;
+    }
+}`,
+    inputExample: "deleteElementChild(LC, LR, \"1301200123\"); // Delete student and all course enrollments",
+    outputExample: "Student 1301200123 is removed from child list, and all course enrollments for this student are deleted.",
+    notes: "CRITICAL: Cascade delete - removes all relations to this child first, then removes the child node. Prevents dangling pointers."
+  },
+
+  /* ========================================
+     RELATION CHECK
+  ======================================== */
+  {
+    id: "isRelated",
+    name: "isRelated",
+    category: "Relation Check",
+    shortTitle: "Check if Related",
+    description: "Checks whether a specific relation exists between a parent (course) and child (student) identified by kodeMK and NIM. Returns true if relation exists, false otherwise.",
+    code: `bool isRelated(ListRelasi LR, string kodeMK, string NIM) {
+    addressRelasi R = LR.first;
+    while (R != NULL) {
+        if (R->parent->info.kodeMK == kodeMK &&
+            R->child->info.NIM == NIM)
+            return true;
+        R = R->next;
+    }
+    return false;
+}`,
+    inputExample: "bool enrolled = isRelated(LR, \"IF101\", \"1301200123\");",
+    outputExample: "Returns true if student 1301200123 is enrolled in course IF101, false otherwise.",
+    notes: "Useful for checking enrollment status before inserting or performing other operations."
+  },
+
+  {
+    id: "isChildConnected",
+    name: "isChildConnected",
+    category: "Relation Check",
+    shortTitle: "Check if Child Has Relations",
+    description: "Helper function that checks whether a child (student) has any relations (course enrollments). Returns true if the student is enrolled in at least one course.",
+    code: `bool isChildConnected(ListRelasi LR, string NIM) {
+    addressRelasi R = LR.first;
+    while (R != NULL) {
+        if (R->child->info.NIM == NIM)
+            return true;
+        R = R->next;
+    }
+    return false;
+}`,
+    inputExample: "bool hasEnrollments = isChildConnected(LR, \"1301200123\");",
+    outputExample: "Returns true if student has at least one course enrollment, false if none.",
+    notes: "Used internally by listChildTanpaParent to filter students without courses."
+  },
+
+  {
+    id: "isParentConnected",
+    name: "isParentConnected",
+    category: "Relation Check",
+    shortTitle: "Check if Parent Has Relations",
+    description: "Helper function that checks whether a parent (course) has any relations (student enrollments). Returns true if the course has at least one enrolled student.",
+    code: `bool isParentConnected(ListRelasi LR, string kodeMK) {
+    addressRelasi R = LR.first;
+    while (R != NULL) {
+        if (R->parent->info.kodeMK == kodeMK)
+            return true;
+        R = R->next;
+    }
+    return false;
+}`,
+    inputExample: "bool hasStudents = isParentConnected(LR, \"IF101\");",
+    outputExample: "Returns true if course has at least one enrolled student, false if none.",
+    notes: "Used internally by listParentTanpaChild to filter courses without students."
+  },
+
+  /* ========================================
+     DISPLAY
+  ======================================== */
+  {
+    id: "showAllDataParent",
+    name: "showAllDataParent",
+    category: "Display",
+    shortTitle: "Display All Courses",
+    description: "Displays all parent (course) data in a formatted table. Shows kodeMK, namaMK, SKS, kapasitas, and dosen for each course in the parent list.",
+    code: `void showAllDataParent(ListParent LP) {
+    cout << "\\n==================== DATA MATA KULIAH ====================\\n";
+
+    addressParent P = LP.first;
+    while (P != NULL) {
+        cout << "+--------------------------------------------------------+\\n";
+        cout << "| Kode MK    : " << P->info.kodeMK << "\\n";
+        cout << "| Nama MK    : " << P->info.namaMK << "\\n";
+        cout << "| SKS        : " << P->info.SKS << "\\n";
+        cout << "| Kapasitas  : " << P->info.kapasitas << "\\n";
+        cout << "| Dosen      : " << P->info.dosen << "\\n";
+        P = P->next;
+    }
+    cout << "+--------------------------------------------------------+\\n";
+}`,
+    inputExample: "showAllDataParent(LP);",
+    outputExample: "Displays formatted list of all courses with their complete information.",
+    notes: "Outputs to console (cout). Traverses entire parent list once.",
+    cliExampleOutput: `[ showAllDataParent ]
+==================== DATA MATA KULIAH ====================
++--------------------------------------------------------+
+| Kode MK    : D1
+| Nama MK    : Struktur Data
+| SKS        : 3
+| Kapasitas  : 40
+| Dosen      : Bu Rina
++--------------------------------------------------------+
+| Kode MK    : D2
+| Nama MK    : Basis Data
+| SKS        : 3
+| Kapasitas  : 35
+| Dosen      : Pa Andi
++--------------------------------------------------------+
+| Kode MK    : D3
+| Nama MK    : Mobile Programming
+| SKS        : 3
+| Kapasitas  : 45
+| Dosen      : Bu Nia
++--------------------------------------------------------+
+| Kode MK    : D4
+| Nama MK    : Algoritma
+| SKS        : 3
+| Kapasitas  : 50
+| Dosen      : Pak Budi
++--------------------------------------------------------+`
+  },
+
+  {
+    id: "showAllDataChild",
+    name: "showAllDataChild",
+    category: "Display",
+    shortTitle: "Display All Students",
+    description: "Displays all child (student) data in a formatted table. Shows NIM, nama, prodi, angkatan, and status for each student in the child list.",
+    code: `void showAllDataChild(ListChild LC) {
+    cout << "\\n==================== DATA MAHASISWA ====================\\n";
+
+    addressChild C = LC.first;
+    while (C != NULL) {
+        cout << "+--------------------------------------------------------+\\n";
+        cout << "| NIM        : " << C->info.NIM << "\\n";
+        cout << "| Nama       : " << C->info.nama << "\\n";
+        cout << "| Prodi      : " << C->info.prodi << "\\n";
+        cout << "| Angkatan   : " << C->info.angkatan << "\\n";
+        cout << "| Status     : " << C->info.status << "\\n";
+        C = C->next;
+    }
+    cout << "+--------------------------------------------------------+\\n";
+}`,
+    inputExample: "showAllDataChild(LC);",
+    outputExample: "Displays formatted list of all students with their complete information.",
+    notes: "Outputs to console (cout). Traverses entire child list once.",
+    cliExampleOutput: `[ showAllDataChild ]
+==================== DATA MAHASISWA ====================
++--------------------------------------------------------+
+| NIM        : M01
+| Nama       : Arif
+| Prodi      : IF
+| Angkatan   : 2022
+| Status     : Aktif
++--------------------------------------------------------+
+| NIM        : M02
+| Nama       : Lala
+| Prodi      : IT
+| Angkatan   : 2024
+| Status     : Aktif
++--------------------------------------------------------+
+| NIM        : M03
+| Nama       : Neila
+| Prodi      : IT
+| Angkatan   : 2023
+| Status     : Aktif
++--------------------------------------------------------+
+| NIM        : M04
+| Nama       : Tiara
+| Prodi      : IT
+| Angkatan   : 2022
+| Status     : Aktif
++--------------------------------------------------------+`
+  },
+
+  {
+    id: "showChildOfParent",
+    name: "showChildOfParent",
+    category: "Display",
+    shortTitle: "Display Students of Course",
+    description: "Displays all students (children) enrolled in a specific course (parent) identified by kodeMK. Shows NIM and name of each enrolled student.",
+    code: `void showChildOfParent(ListRelasi LR, string kodeMK) {
+    cout << "\\n=========== DAFTAR MAHASISWA UNTUK MK " << kodeMK << " ===========\\n";
+
+    addressRelasi R = LR.first;
+    bool found = false;
+
+    while (R != NULL) {
+        if (R->parent->info.kodeMK == kodeMK) {
+            cout << "| " << R->child->info.NIM
+                 << " - " << R->child->info.nama << "\\n";
+            found = true;
+        }
+        R = R->next;
+    }
+
+    if (!found)
+        cout << "(Tidak ada mahasiswa untuk MK ini)\\n";
+
+    cout << "=============================================================\\n";
+}`,
+    inputExample: "showChildOfParent(LR, \"IF101\"); // Show all students enrolled in IF101",
+    outputExample: "Displays list of students enrolled in the specified course, or a message if no students are enrolled.",
+    notes: "Traverses entire relation list to find all matching enrollments."
+  },
+
+  {
+    id: "showParentOfChild",
+    name: "showParentOfChild",
+    category: "Display",
+    shortTitle: "Display Courses of Student",
+    description: "Displays all courses (parents) that a specific student (child) is enrolled in, identified by NIM. Shows kodeMK and namaMK of each enrolled course.",
+    code: `void showParentOfChild(ListRelasi LR, string NIM) {
+    cout << "\\n=========== DAFTAR MK YANG DIAMBIL OLEH " << NIM << " ===========\\n";
+
+    addressRelasi R = LR.first;
+    bool found = false;
+
+    while (R != NULL) {
+        if (R->child->info.NIM == NIM) {
+            cout << "| " << R->parent->info.kodeMK
+                 << " - " << R->parent->info.namaMK << "\\n";
+            found = true;
+        }
+        R = R->next;
+    }
+
+    if (!found)
+        cout << "(Mahasiswa ini belum mengambil mata kuliah)\\n";
+
+    cout << "==============================================================\\n";
+}`,
+    inputExample: "showParentOfChild(LR, \"1301200123\"); // Show all courses taken by student 1301200123",
+    outputExample: "Displays list of courses the student is enrolled in, or a message if no enrollments exist.",
+    notes: "Traverses entire relation list to find all matching enrollments."
+  },
+
+  {
+    id: "showParentWithChild",
+    name: "showParentWithChild",
+    category: "Display",
+    shortTitle: "Display Courses with Students",
+    description: "Displays all courses (parents) along with their enrolled students (children). For each course, shows all students enrolled in that course. Provides a complete overview of course enrollments.",
+    code: `void showParentWithChild(ListParent LP, ListRelasi LR) {
+    cout << "\\n=========== DATA MK BESERTA DAFTAR MAHASISWA ===========\\n";
+
+    addressParent P = LP.first;
+    while (P != NULL) {,
+    cliExampleOutput: `[ showParentWithChild ]
+=========== DATA MK BESERTA DAFTAR MAHASISWA ===========
+
+[ D1 - Struktur Data ]
+   -> M01 - Arif
+   -> M02 - Lala
+----------------------------------------------------------
+
+[ D2 - Basis Data ]
+   -> M01 - Arif
+   -> M03 - Neila
+----------------------------------------------------------
+
+[ D3 - Mobile Programming ]
+   -> M04 - Tiara
+----------------------------------------------------------
+
+[ D4 - Algoritma ]
+   (Tidak memiliki mahasiswa)
+----------------------------------------------------------
+===========================================================`
+
+        cout << "\\n[ " << P->info.kodeMK << " - " << P->info.namaMK << " ]\\n";
+
+        addressRelasi R = LR.first;
+        bool found = false;
+
+        while (R != NULL) {
+            if (R->parent->info.kodeMK == P->info.kodeMK) {
+                cout << "   -> " << R->child->info.NIM
+                     << " - " << R->child->info.nama << "\\n";
+                found = true;
+            }
+            R = R->next;
+        }
+
+        if (!found)
+            cout << "   (Tidak memiliki mahasiswa)\\n";
+
+        cout << "----------------------------------------------------------\\n";,
+    cliExampleOutput: `[ showChildWithParent ]
+=========== DATA MAHASISWA BESERTA MK ===========
+
+[ M01 - Arif ]
+   -> D1 - Struktur Data
+   -> D2 - Basis Data
+--------------------------------------------------
+
+[ M02 - Lala ]
+   -> D1 - Struktur Data
+--------------------------------------------------
+
+[ M03 - Neila ]
+   -> D2 - Basis Data
+--------------------------------------------------
+
+[ M04 - Tiara ]
+   -> D3 - Mobile Programming
+--------------------------------------------------
+=====================================================`
+        P = P->next;
+    }
+
+    cout << "===========================================================\\n";
+}`,
+    inputExample: "showParentWithChild(LP, LR);",
+    outputExample: "Displays hierarchical view: each course followed by its list of enrolled students.",
+    notes: "Nested traversal: O(n*m) where n is number of parents and m is number of relations. Shows empty courses too."
+  },
+
+  {
+    id: "showChildWithParent",
+    name: "showChildWithParent",
+    category: "Display",
+    shortTitle: "Display Students with Courses",
+    description: "Displays all students (children) along with their enrolled courses (parents). For each student, shows all courses they are enrolled in. Provides a complete overview from student perspective.",
+    code: `void showChildWithParent(ListChild LC, ListRelasi LR) {
+    cout << "\\n=========== DATA MAHASISWA BESERTA MK ===========\\n";
+
+    addressChild C = LC.first;
+    while (C != NULL) {
+
+        cout << "\\n[ " << C->info.NIM << " - " << C->info.nama << " ]\\n";
+
+        addressRelasi R = LR.first;
+        bool found = false;
+
+        while (R != NULL) {
+            if (R->child->info.NIM == C->info.NIM) {
+                cout << "   -> " << R->parent->info.kodeMK
+                     << " - " << R->parent->info.namaMK << "\\n";
+                found = true;
+            }
+            R = R->next;
+        }
+
+        if (!found)
+            cout << "   (Tidak mengambil mata kuliah)\\n";
+
+        cout << "--------------------------------------------------\\n";
+        C = C->next;
+    }
+
+    cout << "=====================================================\\n";
+}`,
+    inputExample: "showChildWithParent(LC, LR);",
+    outputExample: "Displays hierarchical view: each student followed by their list of enrolled courses.",,
+    cliExampleOutput: `=========== DAFTAR MAHASISWA TANPA MATA KULIAH ===========
+
+(Tidak ada mahasiswa tanpa mata kuliah)
+
+Total mahasiswa tanpa parent : 0
+===========================================================`
+    notes: "Nested traversal: O(n*m) where n is number of children and m is number of relations. Shows students without enrollments too."
+  },
+
+  {
+    id: "listChildTanpaParent",
+    name: "listChildTanpaParent",
+    category: "Display",
+    shortTitle: "List Students Without Courses",
+    description: "Displays all students (children) who are not enrolled in any courses (have no parent relations). Shows complete student information and total count of unconnected students.",
+    code: `void listChildTanpaParent(ListChild LC, ListRelasi LR) {
+    cout << "\\n=========== DAFTAR MAHASISWA TANPA MATA KULIAH ===========\\n";
+
+    addressChild C = LC.first;
+    int total = 0;
+
+    while (C != NULL) {
+
+        if (!isChildConnected(LR, C->info.NIM)) {
+
+            cout << "\\n[ " << C->info.NIM << " - " << C->info.nama << " ]\\n";
+            cout << "   Prodi     : " << C->info.prodi << "\\n";
+            cout << "   Angkatan  : " << C->info.angkatan << "\\n";
+            cout << "   Status    : " << C->info.status << "\\n";
+            cout << "----------------------------------------------------------\\n";
+
+            total++;
+        }
+
+        C = C->next;
+    }
+
+    if (total == 0) {
+        cout << "\\n(Tidak ada mahasiswa tanpa mata kuliah)\\n";
+    },
+    cliExampleOutput: `=========== DAFTAR MATA KULIAH TANPA MAHASISWA ===========
+
+[ D4 - Algoritma ]
+   SKS        : 3
+   Kapasitas  : 50
+   Dosen      : Pak Budi
+----------------------------------------------------------
+
+Total parent tanpa child : 1
+===========================================================`
+
+    cout << "\\nTotal mahasiswa tanpa parent : " << total << "\\n";
+    cout << "===========================================================\\n";
+}`,
+    inputExample: "listChildTanpaParent(LC, LR);",
+    outputExample: "Displays all students without course enrollments, along with their full information and total count.",
+    notes: "Uses isChildConnected helper function. Useful for identifying students who need course enrollment."
+  },
+
+  {
+    id: "listParentTanpaChild",
+    name: "listParentTanpaChild",
+    category: "Display",
+    shortTitle: "List Courses Without Students",
+    description: "Displays all courses (parents) that have no enrolled students (have no child relations). Shows complete course information and total count of unconnected courses.",
+    code: `void listParentTanpaChild(ListParent LP, ListRelasi LR) {
+    cout << "\\n=========== DAFTAR MATA KULIAH TANPA MAHASISWA ===========\\n";
+
+    addressParent P = LP.first;
+    int total = 0;
+
+    while (P != NULL) {
+
+        if (!isParentConnected(LR, P->info.kodeMK)) {
+
+            cout << "\\n[ " << P->info.kodeMK << " - " << P->info.namaMK << " ]\\n";
+            cout << "   SKS        : " << P->info.SKS << "\\n";
+            cout << "   Kapasitas  : " << P->info.kapasitas << "\\n";
+            cout << "   Dosen      : " << P->info.dosen << "\\n";
+            cout << "----------------------------------------------------------\\n";,
+    cliExampleOutput: `Jumlah child pada D1 (Struktur Data): 2
+Jumlah child pada D2 (Basis Data): 2
+Jumlah child pada D3 (Mobile Programming): 1
+Jumlah child pada D4 (Algoritma): 0`
+
+            total++;
+        }
+
+        P = P->next;
+    }
+
+    if (total == 0) {
+        cout << "\\n(Semua mata kuliah memiliki mahasiswa)\\n";
+    }
+
+    cout << "\\nTotal parent tanpa child : " << total << "\\n";
+    cout << "===========================================================\\n";
+}`,
+    inputExample: "listParentTanpaChild(LP, LR);",
+    outputExample: "Displays all courses without student enrollments, along with their full information and total count.",
+    notes: "Uses isParentConnected helper function. Useful for identifying underutilized or empty course,
+    cliExampleOutput: `Jumlah parent yang diambil M01 (Arif): 2
+Jumlah parent yang diambil M02 (Lala): 1
+Jumlah parent yang diambil M03 (Neila): 1
+Jumlah parent yang diambil M04 (Tiara): 1`s."
+  },
+
+  /* ========================================
+     COUNTING
+  ======================================== */
+  {
+    id: "countChildOfParent",
+    name: "countChildOfParent",
+    category: "Counting",
+    shortTitle: "Count Students in Course",
+    description: "Counts and returns the number of students (children) enrolled in a specific course (parent) identified by kodeMK. Returns integer count.",
+    code: `int countChildOfParent(ListRelasi LR, string kodeMK) {
+    int count = 0;
+    addressRelasi R = LR.first;
+    while (R != NULL) {
+        if (R->parent->info.kodeMK == kodeMK)
+            count++;
+        R = R->next;
+    }
+    return count;
+}`,
+    inputExample: "int enrolledCount = countChildOfParent(LR, \"IF101\");",
+    outputExample: "Returns the number of students enrolled in course IF101. Returns 0 if no students enrolled.",
+    notes: "Time complexity: O(n) where n is number of relations. Useful for checking course capacity."
+  },
+
+  {
+    id: "countParentOfChild",
+    name: "countParentOfChild",
+    category: "Counting",
+    shortTitle: "Count Courses of Student",
+    description: "Counts and returns the number of courses (parents) that a specific student (child) is enrolled in, identified by NIM. Returns integer count.",
+    code: `int countParentOfChild(ListRelasi LR, string NIM) {
+    int count = 0;
+    addressRelasi R = LR.first;
+    while (R != NULL) {
+        if (R->child->info.NIM == NIM)
+            count++;
+        R = R->next;
+    }
+    return count;
+}`,
+    inputExample: "int courseCount = countParentOfChild(LR, \"1301200123\");",
+    outputExample: "Returns the number of courses student 1301200123 is enrolled in. Returns 0 if no enrollments.",
+    notes: "Time complexity: O(n) where n is number of relations. Useful for checking student workload."
+  },
+
+  /* ========================================
+     UPDATE
+  ======================================== */
+  {
+    id: "editRelasi",
+    name: "editRelasi",
+    category: "Update",
+    shortTitle: "Edit Relation",
+    description: "Updates an existing relation by changing the parent's kodeMK and child's NIM. Finds the relation using old values and updates them to new values. NOTE: This directly modifies the referenced parent and child nodes.",
+    code: `void editRelasi(ListRelasi &LR,
+                string oldKodeMK, string oldNIM,
+                string newKodeMK, string newNIM) {
+
+    addressRelasi R = LR.first;
+    while (R != NULL) {
+        if (R->parent->info.kodeMK == oldKodeMK &&
+            R->child->info.NIM == oldNIM) {
+
+            R->parent->info.kodeMK = newKodeMK;
+            R->child->info.NIM = newNIM;
+            return;
+        }
+        R = R->next;
+    }
+}`,
+    inputExample: "editRelasi(LR, \"IF101\", \"1301200123\", \"IF102\", \"1301200456\"); // Change enrollment from IF101/student123 to IF102/student456",
+    outputExample: "The relation is updated with new kodeMK and NIM. Modifies the actual parent and child nodes, not just the relation.",
+    notes: "WARNING: This modifies the parent and child nodes directly, which may affect ALL relations pointing to those nodes. Consider deleting old relation and creating new one instead."
+  }
+];
